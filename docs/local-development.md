@@ -9,7 +9,7 @@
 아래 절차는 **Windows PowerShell**, 프로젝트 루트에서 실행합니다. 현재 프로젝트 경로는 다음과 같습니다.
 
 ```powershell
-Set-Location 'D:\01_Programming\08_AI\Agent\boiler-ops-agent'
+Set-Location 'D:\01_Programming\04_AI\07_AX\boiler-ops-agent'
 ```
 
 | 도구 | 용도 | 설치 확인 명령 |
@@ -163,7 +163,7 @@ CSV 재생 프로세스 → Kafka ───────────────�
 ### 터미널 A — API 자동 재시작
 
 ```powershell
-Set-Location 'D:\01_Programming\08_AI\Agent\boiler-ops-agent'
+Set-Location 'D:\01_Programming\04_AI\07_AX\boiler-ops-agent'
 uv run --frozen python -m uvicorn backend.app.main:app --reload --reload-dir backend --host 127.0.0.1 --port 8000 --ws-max-size 1024 --ws-max-queue 8 --limit-concurrency 64 --timeout-keep-alive 5
 ```
 
@@ -174,7 +174,7 @@ uv run --frozen python -m uvicorn backend.app.main:app --reload --reload-dir bac
 ### 터미널 B — 프론트엔드 개발 서버
 
 ```powershell
-Set-Location 'D:\01_Programming\08_AI\Agent\boiler-ops-agent'
+Set-Location 'D:\01_Programming\04_AI\07_AX\boiler-ops-agent'
 npm.cmd run dev --prefix frontend -- --port 5173 --strictPort
 ```
 
@@ -183,7 +183,7 @@ npm.cmd run dev --prefix frontend -- --port 5173 --strictPort
 `frontend/` 폴더에서 실행한다면 아래 명령도 같습니다. 두 방식 중 하나만 실행합니다.
 
 ```powershell
-Set-Location 'D:\01_Programming\08_AI\Agent\boiler-ops-agent\frontend'
+Set-Location 'D:\01_Programming\04_AI\07_AX\boiler-ops-agent\frontend'
 npm.cmd run dev -- --port 5173 --strictPort
 ```
 
@@ -192,7 +192,7 @@ npm.cmd run dev -- --port 5173 --strictPort
 ### 터미널 C — CSV 재생
 
 ```powershell
-Set-Location 'D:\01_Programming\08_AI\Agent\boiler-ops-agent'
+Set-Location 'D:\01_Programming\04_AI\07_AX\boiler-ops-agent'
 uv run --frozen python -m backend.app.replay.producer
 ```
 

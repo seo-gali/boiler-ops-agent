@@ -10,7 +10,7 @@
 <p>브라우저는 API 서버에서 값을 읽습니다. Kafka는 CSV 재생 프로그램이 보낸 행을 서버에 전달하고, WebSocket은 새 값을 브라우저에 계속 보내는 연결입니다. 아래 순서대로 도구·데이터·로그인을 준비한 뒤 각 프로그램을 실행합니다.</p>
 <h2>1. 준비할 것</h2>
 <p>아래 절차는 <strong>Windows PowerShell</strong>, 프로젝트 루트에서 실행합니다. 현재 프로젝트 경로는 다음과 같습니다.</p>
-<pre><code>Set-Location &#x27;D:\01_Programming\08_AI\Agent\boiler-ops-agent&#x27;</code></pre>
+<pre><code>Set-Location &#x27;D:\01_Programming\04_AI\07_AX\boiler-ops-agent&#x27;</code></pre>
 <table><thead><tr><th scope="col">도구</th><th scope="col">용도</th><th scope="col">설치 확인 명령</th></tr></thead><tbody>
 <tr><td>Python 3.13, uv</td><td>API·CSV 재생·예측</td><td><code>uv --version</code></td></tr>
 <tr><td>Node.js 22.12 이상</td><td>React 화면·빌드</td><td><code>node --version</code></td></tr>
@@ -92,20 +92,20 @@ docker compose --env-file .env --env-file .env.security exec -T kafka bash /opt/
 CSV 재생 프로세스 → Kafka ────────────────────────────────┘
                                                    API → Ollama :11434</code></pre>
 <h3>터미널 A — API 자동 재시작</h3>
-<pre><code>Set-Location &#x27;D:\01_Programming\08_AI\Agent\boiler-ops-agent&#x27;
+<pre><code>Set-Location &#x27;D:\01_Programming\04_AI\07_AX\boiler-ops-agent&#x27;
 uv run --frozen python -m uvicorn backend.app.main:app --reload --reload-dir backend --host 127.0.0.1 --port 8000 --ws-max-size 1024 --ws-max-queue 8 --limit-concurrency 64 --timeout-keep-alive 5</code></pre>
 <p><code>Application startup complete</code>가 나오면 API 시작이 완료된 것입니다. Kafka 연결 여부는 이후 화면에서 별도로 확인합니다. <code>--reload --reload-dir backend</code>는 <code>backend/</code>의 Python 변경만 감시하므로 Trace·모델 파일 저장으로 재시작하지 않습니다. 자동 재시작 없이 확인하려면 두 옵션을 빼면 됩니다.</p>
 <p>필수 인증 설정이 누락되면 시작하지 않습니다. API는 프로젝트 루트의 <code>.env.security</code>와 <code>.env</code>를 읽습니다. 인증 키나 환경 파일 내용을 로그에 붙여넣지 마세요.</p>
 <h3>터미널 B — 프론트엔드 개발 서버</h3>
-<pre><code>Set-Location &#x27;D:\01_Programming\08_AI\Agent\boiler-ops-agent&#x27;
+<pre><code>Set-Location &#x27;D:\01_Programming\04_AI\07_AX\boiler-ops-agent&#x27;
 npm.cmd run dev --prefix frontend -- --port 5173 --strictPort</code></pre>
 <p>브라우저에서 <strong>http://127.0.0.1:5173</strong>을 열고 3단계의 <code>operator</code> 계정으로 로그인합니다. 이 시점에는 아직 재생 전이므로 값이 없거나 STALE일 수 있습니다.</p>
 <p><code>frontend/</code> 폴더에서 실행한다면 아래 명령도 같습니다. 두 방식 중 하나만 실행합니다.</p>
-<pre><code>Set-Location &#x27;D:\01_Programming\08_AI\Agent\boiler-ops-agent\frontend&#x27;
+<pre><code>Set-Location &#x27;D:\01_Programming\04_AI\07_AX\boiler-ops-agent\frontend&#x27;
 npm.cmd run dev -- --port 5173 --strictPort</code></pre>
 <p>명령은 <code>npm dev</code>가 아니라 <strong><code>npm run dev</code></strong>입니다. PowerShell 실행 정책 오류를 피하려고 위에서는 <code>npm.cmd</code>를 사용합니다. 루트의 <code>npm start</code>는 전체 실행용입니다. 화면만 개발할 때는 <code>--prefix frontend</code>를 사용합니다. Vite가 <code>/api</code> 요청과 WebSocket을 <code>127.0.0.1:8000</code>으로 전달하므로 브라우저에서는 5173 주소를 사용합니다.</p>
 <h3>터미널 C — CSV 재생</h3>
-<pre><code>Set-Location &#x27;D:\01_Programming\08_AI\Agent\boiler-ops-agent&#x27;
+<pre><code>Set-Location &#x27;D:\01_Programming\04_AI\07_AX\boiler-ops-agent&#x27;
 uv run --frozen python -m backend.app.replay.producer</code></pre>
 <p><code>sequence</code>가 증가하는 JSON 줄이 출력됩니다. 브라우저에서 Kafka·WebSocket이 <code>CONNECTED</code>, 관측 상태가 <code>LIVE</code>인지 확인합니다. Source Time은 현재 시각이 아니라 <strong>CSV의 과거 시각</strong>입니다.</p>
 <p>짧게 관측만 시험하려면 <code>--limit 16</code>을 붙일 수 있습니다. 16행이 끝나면 STALE이 됩니다. Agent·승인까지 확인할 때는 모델이 근거를 만드는 동안 재생이 계속되도록 기본 명령을 사용하세요.</p>
