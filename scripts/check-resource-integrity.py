@@ -41,7 +41,7 @@ def main():
         models = root / 'models'
         (models / 'blobs').mkdir(parents=True)
         (models / 'blobs' / ('sha256-' + blob_hash)).write_bytes(blob)
-        model = {'schemaVersion': 2, 'config': {'digest': 'sha256:' + blob_hash, 'size': len(blob)}, 'layers': []}
+        model = {'schemaVersion': 2, 'mediaType': 'application/vnd.docker.distribution.manifest.v2+json', 'config': {'digest': 'sha256:' + blob_hash, 'size': len(blob)}, 'layers': []}
         manifest_bytes = json.dumps(model).encode()
         model_path = models / 'manifests/registry.ollama.ai/library/fixture/latest'
         model_path.parent.mkdir(parents=True)
@@ -75,6 +75,22 @@ def main():
             denied(lambda: verify_ollama('fixture:latest'))
             denied(lambda: verify_ollama('unregistered:latest'))
             checks.append('Modified or unregistered model manifest is rejected')
+            (models / 'blobs' / ('sha256-' + blob_hash)).write_bytes(blob)
+            pointer = {'mediaType': model['mediaType'], 'digest': 'sha256:' + digest(manifest_bytes), 'size': len(manifest_bytes)}
+            original_path = models / 'blobs' / ('sha256-' + digest(manifest_bytes))
+            model_path.write_text(json.dumps({**model, 'layers': [pointer]}), encoding='utf-8')
+            denied(lambda: verify_ollama('fixture:latest'))
+            original_path.write_bytes(manifest_bytes)
+            assert verify_ollama('fixture:latest') == digest(manifest_bytes)
+            for changed in ({**model, 'layers': [pointer, pointer]}, {**model, 'layers': [{**pointer, 'size': 1}]},
+                            {**model, 'layers': [{**model['config'], 'mediaType': 'application/vnd.ollama.image.system'}, pointer]},
+                            {**model, 'config': {**model['config'], 'size': 1}, 'layers': [pointer]}, {**model, 'layers': []}):
+                model_path.write_text(json.dumps(changed, indent=1), encoding='utf-8')
+                denied(lambda: verify_ollama('fixture:latest'))
+            model_path.write_text(json.dumps({**model, 'layers': [pointer]}), encoding='utf-8')
+            original_path.write_bytes(manifest_bytes + b' ')
+            denied(lambda: verify_ollama('fixture:latest'))
+            checks.append('Only the pinned manifest plus its own pointer layer passes')
             with patch.dict(os.environ, {'OLLAMA_BASE_URL': 'http://127.0.0.1:11434', 'OLLAMA_MODEL': 'fixture:latest'}), \
                     patch.object(model_client, 'build_opener') as network:
                 denied(lambda: model_client.model_json([], {}))

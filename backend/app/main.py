@@ -11,6 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 from backend.app.security import Security, SecurityMiddleware, Login
+from backend.app.feedback import router as feedback_router
 from backend.app.observability import HttpObservability
 from backend.app.agent.traces import TraceStore
 from backend.app.config import Settings
@@ -304,6 +305,7 @@ def create_app():
     application.add_exception_handler(RequestValidationError, validation_error)
     # HTTP 관측의 평면 경로 매칭 유지
     application.router.routes.extend(router.routes)
+    application.router.routes.extend(feedback_router.routes)
     return application
 
 

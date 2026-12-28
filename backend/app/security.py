@@ -206,6 +206,11 @@ class SecurityMiddleware:
                     raise HTTPException(415, "JSON request required")
             if path == "/api/session" and method == "POST":
                 security.rate(("login", client[0]), 10)
+            elif path == "/api/feedback-session" and method == "GET":
+                from backend.app.feedback import feedback_principal
+                principal = feedback_principal(scope, security)
+                scope.setdefault("state", {})["principal"] = principal
+                security.rate(("user", principal.user_id), 480)
             elif (path, method) != ("/api/health", "GET"):
                 principal = security.principal(scope)
                 scope.setdefault("state", {})["principal"] = principal

@@ -6,6 +6,7 @@ import type { WorkspaceTab } from './WorkspacePanel';
 import { ForecastPanel } from './ForecastPanel';
 import { validateRegistry } from './registry';
 import { Skeleton } from './Skeleton';
+import { FeedbackWidget } from './FeedbackWidget';
 
 const BoilerViewport = lazy(() => import('./BoilerScene').then(module => ({ default: module.BoilerViewport })));
 const WorkspacePanel = lazy(() => import('./WorkspacePanel').then(module => ({ default: module.WorkspacePanel })));
@@ -169,6 +170,7 @@ export default function App() {
       <section id="audit" tabIndex={-1} hidden={view !== 'audit'} aria-label="승인·변경 기록">{loadedViews.audit && <Suspense fallback={loadingView}><AuditPanel active={view === 'audit'} /></Suspense>}</section>
       <details className="unit-guide page-unit-guide"><summary>단위와 원본 데이터 안내</summary><p>출력 MW · 유량 T/H · 온도 °C · 압력 kg/cm2g · 산소 %. 숫자는 원본 그대로 표시하며, 센서별 식별자와 단위 출처는 센서 상세에서 확인할 수 있습니다.</p></details>
     </main>
+    <FeedbackWidget screenId={`${view}${tab ? `:${tab}` : ''}`} />
     <footer className="app-footer"><span>© {new Date().getFullYear()} BoilerOps Agent</span></footer>
     <div className="workspace-launchers" hidden={!!tab}><button id="open-agent" className="primary-button" aria-label="AI 도우미 열기" aria-controls="workspace-panel" aria-expanded={false} onClick={() => openPanel('agent')}><span aria-hidden="true">✦</span><span>AI</span></button></div>
     {registry && workspaceOpened && <Suspense fallback={tab ? <aside className="workspace-panel" aria-label="도우미 불러오는 중">{loadingView}</aside> : null}><WorkspacePanel registry={registry} selected={selected} tab={tab} onTab={changeTab} onClose={closePanel} onSelect={onSelect} onChatState={setChatState} onEvidence={setAgentEvidence} questionRequest={questionRequest} cancelVersion={chatCancel} /></Suspense>}

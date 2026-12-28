@@ -51,6 +51,20 @@ def verified_open(path, resource):
         yield stream
 
 
+def pinned_manifest(path, blobs, expected):
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() == expected:
+        return json.loads(raw)
+    with (blobs / f'sha256-{expected}').open('rb') as stream:
+        check_hash(stream, expected, 'ollama-manifest')
+        size, original = os.fstat(stream.fileno()).st_size, json.load(stream)
+    pointer = {'mediaType': original['mediaType'], 'digest': f'sha256:{expected}', 'size': size}
+    if json.loads(raw) != {**original, 'layers': [*original['layers'], pointer]}:
+        LOG.warning('resource_integrity_rejected resource=ollama-manifest')
+        raise IntegrityError('Resource integrity mismatch: ollama-manifest')
+    return original
+
+
 def verify_ollama(model):
     entry = manifest().get('ollama', {}).get(model)
     if not isinstance(entry, dict):
@@ -60,9 +74,7 @@ def verify_ollama(model):
     if relative.is_absolute() or '..' in relative.parts:
         raise IntegrityError('Invalid Ollama manifest path')
     try:
-        with (models / 'manifests' / relative).open('rb') as stream:
-            check_hash(stream, entry.get('sha256'), 'ollama-manifest')
-            content = json.load(stream)
+        content = pinned_manifest(models / 'manifests' / relative, models / 'blobs', entry.get('sha256'))
         for blob in [content['config'], *content['layers']]:
             digest = blob['digest']
             if not re.fullmatch('sha256:[0-9a-f]{64}', digest):
