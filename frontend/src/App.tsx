@@ -16,6 +16,7 @@ const AuditPanel = lazy(() => import('./RecordsPanel').then(module => ({ default
 const loadingView = <Skeleton />;
 
 type MainView = 'monitoring' | 'analysis' | 'simulator' | 'audit';
+const siteTitle = document.title;
 const views: { id: MainView; label: string }[] = [{ id: 'monitoring', label: '공장 모니터링' }, { id: 'analysis', label: '기간 조회' }, { id: 'simulator', label: '승인 연습' }, { id: 'audit', label: '변경 기록' }];
 
 function KPI({ sensor, selected, onSelect }: { sensor: Sensor; selected: boolean; onSelect: () => void }) {
@@ -62,6 +63,8 @@ export default function App() {
   const { user, logout } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => connectTelemetry(), []);
+  useEffect(() => { document.title = `${views.find(item => item.id === view)!.label} · BoilerOps Agent`; }, [view]);
+  useEffect(() => () => { document.title = siteTitle; }, []);
   useEffect(() => {
     const controller = new AbortController();
     apiFetch('/api/registry', { signal: controller.signal }).then(response => { if (!response.ok) throw new Error(`Registry HTTP ${response.status}`); return response.json(); })
